@@ -60,17 +60,17 @@ main :: IO ()
 main = do
   assert
     "table example"
-    [(True,True,True),(True,False,True),(False,True,False),(False,False,False)]
+    ([(True,True,True),(True,False,True),(False,True,False),(False,False,False)] :: [(Bool, Bool, Bool)])
     (table (\a b -> and' a (or' a b)))
 
   assert
     "table2 example"
-    [(True,True,True),(True,False,True),(False,True,False),(False,False,False)]
+    ([(True,True,True),(True,False,True),(False,True,False),(False,False,False)] :: [(Bool, Bool, Bool)])
     (table2 (\a b -> a `and'` (a `or'` not b)))
 
   assert
     "tablen 3 example"
-    [ ([True,True,True],True)
+    ([ ([True,True,True],True)
     , ([True,True,False],True)
     , ([True,False,True],True)
     , ([True,False,False],True)
@@ -78,12 +78,12 @@ main = do
     , ([False,True,False],True)
     , ([False,False,True],True)
     , ([False,False,False],True)
-    ]
-    (tablen 3 (\[a,b,c] -> a `and'` (b `or'` c) `equ'` a `and'` b `or'` a `and'` c))
+    ] :: [([Bool], Bool)])
+    (tablen (3 :: Int) (\[a,b,c] -> a `and'` (b `or'` c) `equ'` a `and'` b `or'` a `and'` c))
 
-  assert "gray 3" ["000","001","011","010","110","111","101","100"] (gray 3)
+  assert "gray 3" (["000","001","011","010","110","111","101","100"] :: [String]) (gray (3 :: Int))
 
   assert
     "huffman example"
-    [('a',"0"),('b',"101"),('c',"100"),('d',"111"),('e',"1101"),('f',"1100")]
-    (huffman [('a',45),('b',13),('c',12),('d',16),('e',9),('f',5)])
+    ([('a',"0"),('b',"101"),('c',"100"),('d',"111"),('e',"1101"),('f',"1100")] :: [(Char, String)])
+    (huffman [('a',45 :: Int),('b',13),('c',12),('d',16),('e',9),('f',5)])

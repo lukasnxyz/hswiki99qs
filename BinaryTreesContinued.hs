@@ -1,7 +1,12 @@
+{-# LANGUAGE DeriveAnyClass #-}
+{-# LANGUAGE DeriveGeneric #-}
+
 import Asserts (assert)
+import Control.DeepSeq (NFData)
+import GHC.Generics (Generic)
 
 data Tree a = Empty | Branch a (Tree a) (Tree a)
-  deriving (Eq, Show)
+  deriving (Eq, Show, Generic, NFData)
 
 leaf :: a -> Tree a
 leaf x = Branch x Empty Empty
@@ -121,44 +126,44 @@ tree2ds = undefined
 
 main :: IO ()
 main = do
-  assert "countLeaves tree4" 2 (countLeaves tree4)
+  assert "countLeaves tree4" (2 :: Int) (countLeaves tree4)
 
-  assert "leaves tree4" [4,2] (leaves tree4)
+  assert "leaves tree4" ([4,2] :: [Int]) (leaves tree4)
 
-  assert "internals tree4" [1,2] (internals tree4)
+  assert "internals tree4" ([1,2] :: [Int]) (internals tree4)
 
-  assert "atLevel tree4 2" [2,2] (atLevel tree4 2)
+  assert "atLevel tree4 2" ([2,2] :: [Int]) (atLevel tree4 (2 :: Int))
 
   assert
     "completeBinaryTree 4"
-    (Branch 'x' (Branch 'x' (Branch 'x' Empty Empty) Empty) (Branch 'x' Empty Empty))
-    (completeBinaryTree 4)
+    (Branch 'x' (Branch 'x' (Branch 'x' Empty Empty) Empty) (Branch 'x' Empty Empty) :: Tree Char)
+    (completeBinaryTree (4 :: Int))
 
   assert
     "isCompleteBinaryTree example"
-    True
+    (True :: Bool)
     (isCompleteBinaryTree (Branch 'x' (Branch 'x' Empty Empty) (Branch 'x' Empty Empty)))
 
-  assert "layout tree64 root" (Just ('n', (8,1))) (rootValue (layout tree64))
-  assert "layout65 tree65 root" (Just ('n', (15,1))) (rootValue (layout65 tree65))
-  assert "layout66 tree65 root" (Just ('n', (5,1))) (rootValue (layout66 tree65))
+  assert "layout tree64 root" (Just ('n', (8,1)) :: Maybe (Char, (Int, Int))) (rootValue (layout tree64))
+  assert "layout65 tree65 root" (Just ('n', (15,1)) :: Maybe (Char, (Int, Int))) (rootValue (layout65 tree65))
+  assert "layout66 tree65 root" (Just ('n', (5,1)) :: Maybe (Char, (Int, Int))) (rootValue (layout66 tree65))
 
   assert
     "stringToTree example"
-    (Just (Branch 'x' (Branch 'y' Empty Empty) (Branch 'a' Empty (Branch 'b' Empty Empty))))
+    (Just (Branch 'x' (Branch 'y' Empty Empty) (Branch 'a' Empty (Branch 'b' Empty Empty))) :: Maybe (Tree Char))
     (stringToTree "x(y,a(,b))")
 
-  assert "treeToString example" "x(y,a(,b))" (treeToString (Branch 'x' (Branch 'y' Empty Empty) (Branch 'a' Empty (Branch 'b' Empty Empty))))
+  assert "treeToString example" ("x(y,a(,b))" :: String) (treeToString (Branch 'x' (Branch 'y' Empty Empty) (Branch 'a' Empty (Branch 'b' Empty Empty))))
 
   let Just t = (stringToTree "a(b(d,e),c(,f(g,)))" :: Maybe (Tree Char))
       po = treeToPreorder t
       io = treeToInorder t
 
-  assert "preInTree example" (Just t) (preInTree po io)
+  assert "preInTree example" (Just t :: Maybe (Tree Char)) (preInTree po io)
 
-  assert "ds2tree example" (tree67, "") (ds2tree "abd..e..c.fg...")
+  assert "ds2tree example" ((tree67, "") :: (Tree Char, String)) (ds2tree "abd..e..c.fg...")
 
   assert
     "tree2ds example"
-    "xy..z0..."
+    ("xy..z0..." :: String)
     (tree2ds (Branch 'x' (Branch 'y' Empty Empty) (Branch 'z' (Branch '0' Empty Empty) Empty)))

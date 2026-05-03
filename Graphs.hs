@@ -1,15 +1,20 @@
+{-# LANGUAGE DeriveAnyClass #-}
+{-# LANGUAGE DeriveGeneric #-}
+
 import Prelude hiding (cycle)
 
 import Asserts (assert)
+import Control.DeepSeq (NFData)
+import GHC.Generics (Generic)
 
 data Graph a = Graph [a] [(a, a)]
-  deriving (Eq, Show)
+  deriving (Eq, Show, Generic, NFData)
 
 data Adjacency a = Adj [(a, [a])]
-  deriving (Eq, Show)
+  deriving (Eq, Show, Generic, NFData)
 
 data Friendly a = Edge [(a, a)]
-  deriving (Eq, Show)
+  deriving (Eq, Show, Generic, NFData)
 
 k4 :: Graph Char
 k4 = Graph ['a', 'b', 'c', 'd'] [('a', 'b'), ('b', 'c'), ('c', 'd'), ('d', 'a'), ('a', 'c'), ('b', 'd')]
@@ -106,45 +111,45 @@ main :: IO ()
 main = do
   assert
     "graphToAdj example"
-    (Adj [('b', "cf"), ('c', "bf"), ('d', ""), ('f', "bck"), ('g', "h"), ('h', "g"), ('k', "f")])
+    (Adj [('b', "cf"), ('c', "bf"), ('d', ""), ('f', "bck"), ('g', "h"), ('h', "g"), ('k', "f")] :: Adjacency Char)
     (graphToAdj (Graph ['b','c','d','f','g','h','k'] [('b','c'),('b','f'),('c','f'),('f','k'),('g','h')]))
 
-  assert "paths 1 4" [[1,2,3,4],[1,3,4]] (paths 1 4 [(1,2),(2,3),(1,3),(3,4),(4,2),(5,6)])
-  assert "paths 2 6" ([] :: [[Int]]) (paths 2 6 [(1,2),(2,3),(1,3),(3,4),(4,2),(5,6)])
+  assert "paths 1 4" ([[1,2,3,4],[1,3,4]] :: [[Int]]) (paths (1 :: Int) (4 :: Int) [(1,2),(2,3),(1,3),(3,4),(4,2),(5,6 :: Int)])
+  assert "paths 2 6" ([] :: [[Int]]) (paths (2 :: Int) (6 :: Int) [(1,2),(2,3),(1,3),(3,4),(4,2),(5,6 :: Int)])
 
-  assert "cycle 2" [[2,3,4,2]] (cycle 2 [(1,2),(2,3),(1,3),(3,4),(4,2),(5,6)])
-  assert "cycle 1" ([] :: [[Int]]) (cycle 1 [(1,2),(2,3),(1,3),(3,4),(4,2),(5,6)])
+  assert "cycle 2" ([[2,3,4,2]] :: [[Int]]) (cycle (2 :: Int) [(1,2),(2,3),(1,3),(3,4),(4,2),(5,6 :: Int)])
+  assert "cycle 1" ([] :: [[Int]]) (cycle (1 :: Int) [(1,2),(2,3),(1,3),(3,4),(4,2),(5,6 :: Int)])
 
-  assert "spanningTree k4 count" 16 (length (spanningTree k4 :: [Graph Char]))
+  assert "spanningTree k4 count" (16 :: Int) (length (spanningTree k4 :: [Graph Char]))
 
   assert
     "prim example"
-    [(1,2,12),(1,3,34),(2,4,55),(2,5,32)]
-    (prim [1,2,3,4,5] [(1,2,12),(1,3,34),(1,5,78),(2,4,55),(2,5,32),(3,4,61),(3,5,44),(4,5,93)])
+    ([(1,2,12),(1,3,34),(2,4,55),(2,5,32)] :: [(Int, Int, Int)])
+    (prim [1,2,3,4,5 :: Int] [(1,2,12),(1,3,34),(1,5,78),(2,4,55),(2,5,32),(3,4,61),(3,5,44),(4,5,93 :: Int)])
 
-  assert "iso graphG1 graphH1" True (iso graphG1 graphH1)
+  assert "iso graphG1 graphH1" (True :: Bool) (iso graphG1 graphH1)
 
   assert
     "kColor example"
-    [('a',1),('b',2),('c',1),('d',2),('e',3),('f',2),('g',1),('h',3),('i',3),('j',2)]
+    ([('a',1),('b',2),('c',1),('d',2),('e',3),('f',2),('g',1),('h',3),('i',3),('j',2)] :: [(Char, Int)])
     (kColor ['a','b','c','d','e','f','g','h','i','j'] [('a','b'),('a','e'),('a','f'),('b','c'),('b','g'),('c','d'),('c','h'),('d','e'),('d','i'),('e','j'),('f','h'),('f','i'),('g','i'),('g','j'),('h','j')])
 
   assert
     "depthFirst example"
-    [1,2,3,4,5]
-    (depthFirst ([1,2,3,4,5,6,7], [(1,2),(2,3),(1,4),(3,4),(5,2),(5,4),(6,7)]) 1)
+    ([1,2,3,4,5] :: [Int])
+    (depthFirst (([1,2,3,4,5,6,7] :: [Int]), ([(1,2),(2,3),(1,4),(3,4),(5,2),(5,4),(6,7)] :: [(Int, Int)])) (1 :: Int))
 
   assert
     "connectedComponents example"
-    [[1,2,3,4,5],[6,7]]
-    (connectedComponents ([1,2,3,4,5,6,7], [(1,2),(2,3),(1,4),(3,4),(5,2),(5,4),(6,7)]))
+    ([[1,2,3,4,5],[6,7]] :: [[Int]])
+    (connectedComponents (([1,2,3,4,5,6,7] :: [Int]), ([(1,2),(2,3),(1,4),(3,4),(5,2),(5,4),(6,7)] :: [(Int, Int)])))
 
   assert
     "bipartite true"
-    True
-    (bipartite ([1,2,3,4,5],[(1,2),(2,3),(1,4),(3,4),(5,2),(5,4)]))
+    (True :: Bool)
+    (bipartite (([1,2,3,4,5] :: [Int]), ([(1,2),(2,3),(1,4),(3,4),(5,2),(5,4)] :: [(Int, Int)])))
 
   assert
     "bipartite false"
-    False
-    (bipartite ([1,2,3,4,5],[(1,2),(2,3),(1,4),(3,4),(5,2),(5,4),(1,3)]))
+    (False :: Bool)
+    (bipartite (([1,2,3,4,5] :: [Int]), ([(1,2),(2,3),(1,4),(3,4),(5,2),(5,4),(1,3)] :: [(Int, Int)])))

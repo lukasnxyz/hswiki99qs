@@ -1,12 +1,17 @@
+{-# LANGUAGE DeriveAnyClass #-}
+{-# LANGUAGE DeriveGeneric #-}
+
 import Asserts (assert)
+import Control.DeepSeq (NFData)
+import GHC.Generics (Generic)
 
 type Coord = (Int, Int)
 
 data Site = Site { siteCoords :: [Coord], siteLen :: Int }
-  deriving (Eq, Show)
+  deriving (Eq, Show, Generic, NFData)
 
 data Crossword = Crossword { cwWords :: [String], cwSites :: [Site] }
-  deriving (Eq, Show)
+  deriving (Eq, Show, Generic, NFData)
 
 sudokuProblem :: [[Int]]
 sudokuProblem =
@@ -90,14 +95,14 @@ readCrossword = undefined
 
 main :: IO ()
 main = do
-  assert "fullWords 175" "one-seven-five" (fullWords 175)
+  assert "fullWords 175" ("one-seven-five" :: String) (fullWords (175 :: Int))
 
-  assert "identifier valid" True (identifier "this-is-a-long-identifier")
-  assert "identifier trailing hyphen" False (identifier "this-ends-in-")
-  assert "identifier double hyphen" False (identifier "two--hyphens")
+  assert "identifier valid" (True :: Bool) (identifier "this-is-a-long-identifier")
+  assert "identifier trailing hyphen" (False :: Bool) (identifier "this-ends-in-")
+  assert "identifier double hyphen" (False :: Bool) (identifier "two--hyphens")
 
-  assert "sudoku example" sudokuSolution (sudoku sudokuProblem)
+  assert "sudoku example" (sudokuSolution :: [[Int]]) (sudoku sudokuProblem)
 
-  assert "nonogram example" nonogramSolution (nonogram nonogramRows nonogramCols)
+  assert "nonogram example" (nonogramSolution :: String) (nonogram nonogramRows nonogramCols)
 
-  assert "crossword example" crosswordSolution (solve (readCrossword crosswordInput))
+  assert "crossword example" (crosswordSolution :: [[((Int, Int), Char)]]) (solve (readCrossword crosswordInput))

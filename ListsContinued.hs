@@ -1,7 +1,12 @@
+{-# LANGUAGE DeriveAnyClass #-}
+{-# LANGUAGE DeriveGeneric #-}
+
 import Asserts (assert)
+import Control.DeepSeq (NFData)
+import GHC.Generics (Generic)
 
 data ListItem a = Single a | Multiple Int a
-  deriving (Eq, Show)
+  deriving (Eq, Show, Generic, NFData)
 
 -- problem 11
 -- Modified run-length encoding.
@@ -47,31 +52,31 @@ main :: IO ()
 main = do
   assert
     "encodeModified string"
-    [Multiple 4 'a', Single 'b', Multiple 2 'c', Multiple 2 'a', Single 'd', Multiple 4 'e']
+    ([Multiple 4 'a', Single 'b', Multiple 2 'c', Multiple 2 'a', Single 'd', Multiple 4 'e'] :: [ListItem Char])
     (encodeModified "aaaabccaadeeee")
 
   assert
     "decodeModified string"
-    "aaaabccaadeeee"
+    ("aaaabccaadeeee" :: String)
     (decodeModified
-      [Multiple 4 'a', Single 'b', Multiple 2 'c', Multiple 2 'a', Single 'd', Multiple 4 'e'])
+      ([Multiple 4 'a', Single 'b', Multiple 2 'c', Multiple 2 'a', Single 'd', Multiple 4 'e'] :: [ListItem Char]))
 
   assert
     "encodeDirect string"
-    [Multiple 4 'a', Single 'b', Multiple 2 'c', Multiple 2 'a', Single 'd', Multiple 4 'e']
+    ([Multiple 4 'a', Single 'b', Multiple 2 'c', Multiple 2 'a', Single 'd', Multiple 4 'e'] :: [ListItem Char])
     (encodeDirect "aaaabccaadeeee")
 
-  assert "dupli ints" [1,1,2,2,3,3] (dupli [1,2,3])
+  assert "dupli ints" ([1,1,2,2,3,3] :: [Int]) (dupli [1,2,3 :: Int])
 
-  assert "repli string" "aaabbbccc" (repli "abc" 3)
+  assert "repli string" ("aaabbbccc" :: String) (repli "abc" (3 :: Int))
 
-  assert "dropEvery string" "abdeghk" (dropEvery "abcdefghik" 3)
+  assert "dropEvery string" ("abdeghk" :: String) (dropEvery "abcdefghik" (3 :: Int))
 
-  assert "split string" ("abc", "defghik") (split "abcdefghik" 3)
+  assert "split string" (("abc", "defghik") :: (String, String)) (split "abcdefghik" (3 :: Int))
 
-  assert "slice chars" "cdefg" (slice ['a','b','c','d','e','f','g','h','i','k'] 3 7)
+  assert "slice chars" ("cdefg" :: String) (slice ['a','b','c','d','e','f','g','h','i','k'] (3 :: Int) (7 :: Int))
 
-  assert "rotate left" "defghabc" (rotate ['a','b','c','d','e','f','g','h'] 3)
-  assert "rotate right" "ghabcdef" (rotate ['a','b','c','d','e','f','g','h'] (-2))
+  assert "rotate left" ("defghabc" :: String) (rotate ['a','b','c','d','e','f','g','h'] (3 :: Int))
+  assert "rotate right" ("ghabcdef" :: String) (rotate ['a','b','c','d','e','f','g','h'] ((-2) :: Int))
 
-  assert "removeAt string" ('b', "acd") (removeAt 2 "abcd")
+  assert "removeAt string" (('b', "acd") :: (Char, String)) (removeAt (2 :: Int) "abcd")

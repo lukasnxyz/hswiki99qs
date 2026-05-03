@@ -1,7 +1,12 @@
+{-# LANGUAGE DeriveAnyClass #-}
+{-# LANGUAGE DeriveGeneric #-}
+
 import Asserts (assert)
+import Control.DeepSeq (NFData)
+import GHC.Generics (Generic)
 
 data Tree a = Node a [Tree a]
-  deriving (Eq, Show)
+  deriving (Eq, Show, Generic, NFData)
 
 tree1 :: Tree Char
 tree1 = Node 'a' []
@@ -53,19 +58,19 @@ lisp = undefined
 
 main :: IO ()
 main = do
-  assert "nnodes tree2" 2 (nnodes tree2)
+  assert "nnodes tree2" (2 :: Int) (nnodes tree2)
 
-  assert "stringToTree example" tree5 (stringToTree "afg^^c^bd^e^^^")
+  assert "stringToTree example" (tree5 :: Tree Char) (stringToTree "afg^^c^bd^e^^^")
 
-  assert "treeToString example" "afg^^c^bd^e^^^" (treeToString tree5)
+  assert "treeToString example" ("afg^^c^bd^e^^^" :: String) (treeToString tree5)
 
-  assert "ipl tree5" 9 (ipl tree5)
-  assert "ipl tree4" 2 (ipl tree4)
+  assert "ipl tree5" (9 :: Int) (ipl tree5)
+  assert "ipl tree4" (2 :: Int) (ipl tree4)
 
-  assert "bottom_up tree5" "gfcdeba" (bottom_up tree5)
+  assert "bottom_up tree5" ("gfcdeba" :: String) (bottom_up tree5)
 
-  assert "display lisp tree1" "a" (display lisp tree1)
-  assert "display lisp tree2" "(a b)" (display lisp tree2)
-  assert "display lisp tree3" "(a (b c))" (display lisp tree3)
-  assert "display lisp tree4" "(b d e)" (display lisp tree4)
-  assert "display lisp tree5" "(a (f g) c (b d e))" (display lisp tree5)
+  assert "display lisp tree1" ("a" :: String) (display lisp tree1)
+  assert "display lisp tree2" ("(a b)" :: String) (display lisp tree2)
+  assert "display lisp tree3" ("(a (b c))" :: String) (display lisp tree3)
+  assert "display lisp tree4" ("(b d e)" :: String) (display lisp tree4)
+  assert "display lisp tree5" ("(a (f g) c (b d e))" :: String) (display lisp tree5)

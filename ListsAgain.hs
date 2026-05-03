@@ -42,50 +42,50 @@ lfsort = undefined
 
 main :: IO ()
 main = do
-  assert "insertAt char" "aXbcd" (insertAt 'X' "abcd" 2)
+  assert "insertAt char" ("aXbcd" :: String) (insertAt 'X' "abcd" (2 :: Int))
 
-  assert "range ints" [4,5,6,7,8,9] (range 4 9)
+  assert "range ints" ([4,5,6,7,8,9] :: [Int]) (range (4 :: Int) (9 :: Int))
 
-  selected <- rnd_select "abcdefgh" 3
-  assert "rnd_select length" 3 (length selected)
-  assert "rnd_select subset" True (all (`elem` "abcdefgh") selected)
-  assert "rnd_select unique" True (length (nub selected) == length selected)
+  selected <- rnd_select "abcdefgh" (3 :: Int)
+  assert "rnd_select length" (3 :: Int) (length selected)
+  assert "rnd_select subset" (True :: Bool) (all (`elem` "abcdefgh") selected)
+  assert "rnd_select unique" (True :: Bool) (length (nub selected) == length selected)
 
-  lotto <- diff_select 6 49
-  assert "diff_select length" 6 (length lotto)
-  assert "diff_select range" True (all (`elem` [1..49]) lotto)
-  assert "diff_select unique" True (length (nub lotto) == length lotto)
+  lotto <- diff_select (6 :: Int) (49 :: Int)
+  assert "diff_select length" (6 :: Int) (length lotto)
+  assert "diff_select range" (True :: Bool) (all (`elem` ([1..49] :: [Int])) lotto)
+  assert "diff_select unique" (True :: Bool) (length (nub lotto) == length lotto)
 
   perm <- rnd_permu "abcdef"
-  assert "rnd_permu chars" True (sort perm == sort "abcdef")
+  assert "rnd_permu chars" (True :: Bool) (sort perm == sort "abcdef")
 
   assert
     "combinations string"
-    [ "abc", "abd", "abe", "abf", "acd", "ace", "acf", "ade", "adf", "aef"
+    ([ "abc", "abd", "abe", "abf", "acd", "ace", "acf", "ade", "adf", "aef"
     , "bcd", "bce", "bcf", "bde", "bdf", "bef", "cde", "cdf", "cef", "def"
-    ]
-    (combinations 3 "abcdef")
+    ] :: [String])
+    (combinations (3 :: Int) "abcdef")
 
-  assert "group 2,3,4 count" 1260 (length (group [2,3,4] names :: [[[String]]]))
+  assert "group 2,3,4 count" (1260 :: Int) (length (group ([2,3,4] :: [Int]) names :: [[[String]]]))
   assert
     "group 2,3,4 contains example"
-    True
+    (True :: Bool)
     ([ ["aldo", "beat"], ["carla", "david", "evi"], ["flip", "gary", "hugo", "ida"] ]
-      `elem` (group [2,3,4] names :: [[[String]]]))
+      `elem` (group ([2,3,4] :: [Int]) names :: [[[String]]]))
 
-  assert "group 2,2,5 count" 756 (length (group [2,2,5] names :: [[[String]]]))
+  assert "group 2,2,5 count" (756 :: Int) (length (group ([2,2,5] :: [Int]) names :: [[[String]]]))
   assert
     "group 2,2,5 contains example"
-    True
+    (True :: Bool)
     ([ ["aldo", "beat"], ["carla", "david"], ["evi", "flip", "gary", "hugo", "ida"] ]
-      `elem` (group [2,2,5] names :: [[[String]]]))
+      `elem` (group ([2,2,5] :: [Int]) names :: [[[String]]]))
 
   assert
     "lsort strings"
-    ["o", "de", "de", "mn", "abc", "fgh", "ijkl"]
+    (["o", "de", "de", "mn", "abc", "fgh", "ijkl"] :: [String])
     (lsort ["abc", "de", "fgh", "de", "ijkl", "mn", "o"])
 
   assert
     "lfsort strings"
-    ["ijkl", "o", "abc", "fgh", "de", "de", "mn"]
+    (["ijkl", "o", "abc", "fgh", "de", "de", "mn"] :: [String])
     (lfsort ["abc", "de", "fgh", "de", "ijkl", "mn", "o"])

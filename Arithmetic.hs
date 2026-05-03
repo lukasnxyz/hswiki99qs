@@ -42,28 +42,28 @@ goldbachList' = undefined
 
 main :: IO ()
 main = do
-  assert "isPrime 7" True (isPrime 7)
+  assert "isPrime 7" (True :: Bool) (isPrime (7 :: Int))
 
-  assert "myGCD examples" [9,3,3] [myGCD 36 63, myGCD (-3) (-6), myGCD (-3) 6]
+  assert "myGCD examples" ([9,3,3] :: [Int]) [myGCD (36 :: Int) (63 :: Int), myGCD ((-3) :: Int) ((-6) :: Int), myGCD ((-3) :: Int) (6 :: Int)]
 
-  assert "coprime 35 64" True (coprime 35 64)
+  assert "coprime 35 64" (True :: Bool) (coprime (35 :: Int) (64 :: Int))
 
-  assert "totient 10" 4 (totient 10)
+  assert "totient 10" (4 :: Int) (totient (10 :: Int))
 
-  assert "primeFactors 315" [3,3,5,7] (primeFactors 315)
+  assert "primeFactors 315" ([3,3,5,7] :: [Int]) (primeFactors (315 :: Int))
 
-  assert "prime_factors_mult 315" [(3,2),(5,1),(7,1)] (prime_factors_mult 315)
+  assert "prime_factors_mult 315" ([(3,2),(5,1),(7,1)] :: [(Int, Int)]) (prime_factors_mult (315 :: Int))
 
-  assert "primesR 10 20" [11,13,17,19] (primesR 10 20)
+  assert "primesR 10 20" ([11,13,17,19] :: [Int]) (primesR (10 :: Int) (20 :: Int))
 
-  assert "goldbach 28" (5,23) (goldbach 28)
+  assert "goldbach 28" ((5,23) :: (Int, Int)) (goldbach (28 :: Int))
 
   assert
     "goldbachList 9 20"
-    [(3,7),(5,7),(3,11),(3,13),(5,13),(3,17)]
-    (goldbachList 9 20)
+    ([(3,7),(5,7),(3,11),(3,13),(5,13),(3,17)] :: [(Int, Int)])
+    (goldbachList (9 :: Int) (20 :: Int))
 
   assert
     "goldbachList' 4 2000 50"
-    [(73,919),(61,1321),(67,1789),(61,1867)]
-    (goldbachList' 4 2000 50)
+    ([(73,919),(61,1321),(67,1789),(61,1867)] :: [(Int, Int)])
+    (goldbachList' (4 :: Int) (2000 :: Int) (50 :: Int))

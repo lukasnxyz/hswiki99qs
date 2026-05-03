@@ -1,7 +1,12 @@
+{-# LANGUAGE DeriveAnyClass #-}
+{-# LANGUAGE DeriveGeneric #-}
+
 import Asserts (assert)
+import Control.DeepSeq (NFData)
+import GHC.Generics (Generic)
 
 data Tree a = Empty | Branch a (Tree a) (Tree a)
-  deriving (Eq, Show)
+  deriving (Eq, Show, Generic, NFData)
 
 leaf :: a -> Tree a
 leaf x = Branch x Empty Empty
@@ -63,47 +68,47 @@ main :: IO ()
 main = do
   assert
     "cbalTree 4"
-    [ Branch 'x' (Branch 'x' Empty Empty) (Branch 'x' Empty (Branch 'x' Empty Empty))
+    ([ Branch 'x' (Branch 'x' Empty Empty) (Branch 'x' Empty (Branch 'x' Empty Empty))
     , Branch 'x' (Branch 'x' Empty Empty) (Branch 'x' (Branch 'x' Empty Empty) Empty)
     , Branch 'x' (Branch 'x' Empty (Branch 'x' Empty Empty)) (Branch 'x' Empty Empty)
     , Branch 'x' (Branch 'x' (Branch 'x' Empty Empty) Empty) (Branch 'x' Empty Empty)
-    ]
-    (cbalTree 4)
+    ] :: [Tree Char])
+    (cbalTree (4 :: Int))
 
-  assert "symmetric false" False (symmetric (Branch 'x' (Branch 'x' Empty Empty) Empty))
-  assert "symmetric true" True (symmetric (Branch 'x' (Branch 'x' Empty Empty) (Branch 'x' Empty Empty)))
+  assert "symmetric false" (False :: Bool) (symmetric (Branch 'x' (Branch 'x' Empty Empty) Empty))
+  assert "symmetric true" (True :: Bool) (symmetric (Branch 'x' (Branch 'x' Empty Empty) (Branch 'x' Empty Empty)))
 
   assert
     "construct ints"
-    (Branch 3 (Branch 2 (Branch 1 Empty Empty) Empty) (Branch 5 Empty (Branch 7 Empty Empty)))
-    (construct [3,2,5,7,1])
+    (Branch 3 (Branch 2 (Branch 1 Empty Empty) Empty) (Branch 5 Empty (Branch 7 Empty Empty)) :: Tree Int)
+    (construct [3,2,5,7,1 :: Int])
 
-  assert "construct symmetric 1" True (symmetric . construct $ [5,3,18,1,4,12,21])
-  assert "construct symmetric 2" True (symmetric . construct $ [3,2,5,7,1])
+  assert "construct symmetric 1" (True :: Bool) (symmetric . construct $ [5,3,18,1,4,12,21 :: Int])
+  assert "construct symmetric 2" (True :: Bool) (symmetric . construct $ [3,2,5,7,1 :: Int])
 
   assert
     "symCbalTrees 5"
-    [ Branch 'x' (Branch 'x' Empty (Branch 'x' Empty Empty)) (Branch 'x' (Branch 'x' Empty Empty) Empty)
+    ([ Branch 'x' (Branch 'x' Empty (Branch 'x' Empty Empty)) (Branch 'x' (Branch 'x' Empty Empty) Empty)
     , Branch 'x' (Branch 'x' (Branch 'x' Empty Empty) Empty) (Branch 'x' Empty (Branch 'x' Empty Empty))
-    ]
-    (symCbalTrees 5)
+    ] :: [Tree Char])
+    (symCbalTrees (5 :: Int))
 
   assert
     "take 4 hbalTree"
-    [ Branch 'x' (Branch 'x' Empty Empty) (Branch 'x' Empty (Branch 'x' Empty Empty))
+    ([ Branch 'x' (Branch 'x' Empty Empty) (Branch 'x' Empty (Branch 'x' Empty Empty))
     , Branch 'x' (Branch 'x' Empty Empty) (Branch 'x' (Branch 'x' Empty Empty) Empty)
     , Branch 'x' (Branch 'x' Empty Empty) (Branch 'x' (Branch 'x' Empty Empty) (Branch 'x' Empty Empty))
     , Branch 'x' (Branch 'x' Empty (Branch 'x' Empty Empty)) (Branch 'x' Empty Empty)
-    ]
-    (take 4 $ hbalTree 'x' 3)
+    ] :: [Tree Char])
+    (take (4 :: Int) $ hbalTree 'x' (3 :: Int))
 
-  assert "hbalTreeNodes length 15" 1553 (length (hbalTreeNodes 'x' 15 :: [Tree Char]))
+  assert "hbalTreeNodes length 15" (1553 :: Int) (length (hbalTreeNodes 'x' (15 :: Int) :: [Tree Char]))
 
   assert
     "hbalTreeNodes small"
-    [ [Empty]
+    ([ [Empty]
     , [Branch 'x' Empty Empty]
     , [Branch 'x' Empty (Branch 'x' Empty Empty), Branch 'x' (Branch 'x' Empty Empty) Empty]
     , [Branch 'x' (Branch 'x' Empty Empty) (Branch 'x' Empty Empty)]
-    ]
-    (map (hbalTreeNodes 'x') [0..3])
+    ] :: [[Tree Char]])
+    (map (hbalTreeNodes 'x') ([0..3] :: [Int]))
