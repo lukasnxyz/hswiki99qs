@@ -4,13 +4,23 @@
 import Asserts (assert)
 import Control.DeepSeq (NFData)
 import GHC.Generics (Generic)
+import Lists (pack)
 
 data ListItem a = Single a | Multiple Int a
   deriving (Eq, Show, Generic, NFData)
 
 -- problem 11
 -- Modified run-length encoding.
-encodeModified = undefined
+encodeModified :: [Char] -> [ListItem Char]
+encodeModified = map hl . pack
+  where
+    hl :: String -> ListItem Char
+    hl [x]      = Single x
+    hl xs@(x:_) = Multiple (length xs) x
+    hl []       = error "encodeModified: pack returned an empty group"
+-- xs@(x:_) is an 'as-pattern' and in this case means:
+--  match a non-empty list, call the whole list 'xs' and call
+--    the first element 'x', ignore the rest of the list
 
 -- problem 12
 -- Decode a run-length encoded list.
