@@ -48,22 +48,49 @@ myReverse :: [a] -> [a]
 myReverse = foldl (flip (:)) []
 
 -- problem 6
-isPalindrome = undefined
+isPalindrome :: (Eq a) => [a] -> Bool
+isPalindrome [] = False
+isPalindrome l = l == reverse l
 
 -- problem 7
 data NestedList a = Elem a | List [NestedList a]
   deriving (Eq, Show)
+--  here 'Elem' and 'List' are data constructors
+--    for NestedList
+--  'NestedList a' is an algebraic data type that
+--    itself takes in a value 'a' so 'a' can be of
+--    any type, but it must always be the same type
+--  and you can basically create a NestedList by
+--    either defining an 'Elem' or a 'List'
 
-flatten = undefined
+flatten :: NestedList a -> [a]
+flatten (Elem x)      = [x]
+flatten (List xs)     = concatMap flatten xs
 
 -- problem 8
-compress = undefined
+compress :: String -> String
+compress [] = []
+compress [x] = [x]
+compress (x:y:xs)
+  | x == y    = compress (y:xs)
+  | otherwise = x : compress (y:xs)
+--compress (x:xs) =
+--  if x == head xs
+--    then compress xs
+--    else [x] ++ compress xs
 
 -- problem 9
-pack = undefined
+pack :: [Char] -> [String]
+pack [] = []
+pack [x] = [[x]]
+pack (x:y:xs)
+  | x == y = case pack (y:xs) of
+               firstGroup : rest -> (x : firstGroup) : rest
+  | otherwise = [x] : pack (y:xs)
 
 -- problem 10
-encode = undefined
+encode :: [Char] -> [(Int, Char)]
+encode = map (\x -> (length x, head x)) . pack
 
 main :: IO ()
 main = do
