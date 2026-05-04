@@ -6,5 +6,5 @@ of sitting down and practicing/solving a problem.
 
 The `master` branch contains my working solutions, so if you wish to do this yourself:
 ```bash
-git clone -branch blank --single-branch git@github.com:lukasnxyz/hswiki99qs.git
+git clone --branch blank --single-branch git@github.com:lukasnxyz/hswiki99qs.git
 ```
