@@ -5,6 +5,7 @@ import Asserts (assert)
 import Control.DeepSeq (NFData)
 import GHC.Generics (Generic)
 import Lists (pack)
+import Data.Function
 
 data ListItem a = Single a | Multiple Int a
   deriving (Eq, Show, Generic, NFData)
@@ -24,39 +25,105 @@ encodeModified = map hl . pack
 
 -- problem 12
 -- Decode a run-length encoded list.
-decodeModified = undefined
+decodeModified :: [ListItem Char] -> String
+decodeModified [] = []
+decodeModified (x:xs) =
+  case x of
+    Single v     -> v : decodeModified xs
+    Multiple n v -> (replicate n v) ++ decodeModified xs
 
 -- problem 13
 -- Run-length encoding of a list (direct solution).
-encodeDirect = undefined
+-- "aadeeee"
+-- helper 'a' (helper 'a' (helper 'd' (helper 'e' (helper 'e' (helper 'e' (helper 'e' []))))))
+-- helper 'a' (helper 'a' (helper 'd' (helper 'e' (helper 'e' (helper 'e' [(1, 'e')]))))) -> first pattern matched
+-- helper 'a' (helper 'a' (helper 'd' (helper 'e' (helper 'e' [(1+1, 'e')])))) -> second pattern matched
+-- ...
+-- helper 'a' (helper 'a' (helper 'd' [(4, 'e')]))
+-- helper 'a' (helper 'a' [(1,'d'), (4, 'e')])
+-- helper 'a' [(1,'a'), (1,'d'), (4, 'e')]
+-- [(2,'a'), (1,'d'), (4, 'e')]
+encode' :: Eq a => [a] -> [(Int, a)]
+encode' = foldr helper []
+  where
+    helper :: Eq a => a -> [(Int, a)] -> [(Int, a)]
+    helper x [] = [(1,x)]
+    helper x (y@(a,b):ys)       -- we call (1,'e') y here and have that be the first element
+      | x == b    = (1+a,x):ys  --  and then the rest are ys, if the curr char is equal to 'e',
+      | otherwise = (1,x):y:ys  --  (1+1,'e'):ys
+
+encodeDirect :: Eq a => [a] -> [ListItem a]
+encodeDirect = map encodeHelper . encode'
+  where
+    encodeHelper :: (Int, a) -> ListItem a
+    encodeHelper (1,v) = Single v
+    encodeHelper (n,v) = Multiple n v
 
 -- problem 14
 -- Duplicate the elements of a list.
-dupli = undefined
+dupli :: [a] -> [a]
+dupli = concatMap $ replicate 2
 
 -- problem 15
 -- Replicate the elements of a list a given number of times.
-repli = undefined
+-- ghci> :t (concatMap . replicate)
+-- (concatMap . replicate) :: Foldable t => Int -> t b -> [b]
+-- ghci> :t flip (concatMap . replicate)
+-- flip (concatMap . replicate) :: Foldable t => t b -> Int -> [b]
+repli :: [a] -> Int -> [a]
+repli = flip (concatMap . replicate)
 
 -- problem 16
 -- Drop every N'th element from a list.
-dropEvery = undefined
+dropEvery :: [a] -> Int -> [a]
+
+--dropEvery xs n = go 1 xs
+--  where
+--    go :: Int -> [a] -> [a]
+--    go _ []     = []
+--    go i (y:ys) | i == n    = go 1 ys
+--                | otherwise = y : go (i+1) ys
+
+dropEvery xs n = snd $ unzip $ filter (\(i,_) -> i `mod` n /= 0) (zip [1..] xs)
+
+--dropEvery xs n =
+--  zip [1..] xs
+--  & filter (\(i,_) -> i `mod` n /= 0)
+--  & unzip
+--  & snd
 
 -- problem 17
 -- Split a list into two parts; the length of the first part is given.
-split = undefined
+split :: [a] -> Int -> ([a], [a])
+split xs n = (take n xs, drop n xs)
 
 -- problem 18
 -- Extract a slice from a list.
-slice = undefined
+slice :: [a] -> Int -> Int -> [a]
+slice xs s e = take (e-s+1) $ drop (s-1) xs
 
 -- problem 19
 -- Rotate a list N places to the left.
-rotate = undefined
+rotate :: [a] -> Int -> [a]
+rotate [] _ = []
+rotate xs n = (drop n' xs) ++ (take n' xs)
+  where
+    len = length xs
+    n' = n `mod` len
 
 -- problem 20
 -- Remove the K'th element from a list.
-removeAt = undefined
+removeAt :: Int -> [a] -> (a, [a])
+removeAt n xs = (element, front ++ back)
+  where (front, element:back) = splitAt (n-1) xs
+--removeAt n xs =
+--  (
+--    xs !! (n-1),
+--    zip [1..] xs
+--    & filter (\(i,_) -> i /= n)
+--    & unzip
+--    & snd
+--  )
 
 main :: IO ()
 main = do
