@@ -6,11 +6,14 @@ names = ["aldo", "beat", "carla", "david", "evi", "flip", "gary", "hugo", "ida"]
 
 -- problem 21
 -- Insert an element at a given position into a list.
-insertAt = undefined
+insertAt :: a -> [a] -> Int -> [a]
+insertAt x xs i = h ++ x:t
+  where (h, t) = splitAt (i-1) xs
 
 -- problem 22
 -- Create a list containing all integers within a given range.
-range = undefined
+range :: Int -> Int -> [Int]
+range s e = [s..e]
 
 -- problem 23
 -- Extract a given number of randomly selected elements from a list.
