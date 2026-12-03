@@ -1,5 +1,7 @@
 # H-99 Haskell practice
 
+Um, I basically just prompted codex to build me a little learning test system from the H-99 wiki site so that I can learn this stuff more easily. ;)
+
 Open [src/Exercises.hs](src/Exercises.hs), pick a function, and replace its
 `undefined` with your implementation. Write your own type signatures and data
 declarations as you go. Each section links to
