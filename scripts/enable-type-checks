@@ -1,0 +1,32 @@
+#!/bin/sh
+# GHC supplies the original filename, the input to preprocess, and the output.
+set -eu
+awk -v source="$1" '
+  BEGIN {
+    enabled = 1
+    print "{-# LINE 1 \"" source "\" #-}"
+  }
+  FNR == NR {
+    if ($1 ~ /^(data|newtype|type)$/ && $2 ~ /^[A-Z]/) {
+      name = $2
+      sub(/[^a-zA-Z0-9_].*$/, "", name)
+      declared[name] = 1
+    }
+    next
+  }
+
+  /^-- @requires / {
+    enabled = 1
+    for (i = 3; i <= NF; i++) {
+      if (!declared[$i]) enabled = 0
+    }
+    print ""
+    next
+  }
+
+  /^-- @end$/ { enabled = 1; print ""; next }
+  enabled { print; next }
+  # Keep a pending entry for each exercise whose fixtures need a missing type.
+  /^  [\[,][[:space:]]+exercise / { print substr($0, 1, 3) " awaitingType"; next }
+  { print "" }
+' src/Exercises.hs "$2" > "$3"

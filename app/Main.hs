@@ -1,12 +1,37 @@
+{-# OPTIONS_GHC -F -pgmF scripts/enable-type-checks #-}
 module Main (main) where
 
-import Checks (Exercise, equal, equalIO, exercise, runExercises)
+import Checks (Exercise, awaitingType, equal, equalIO, exercise, runExercises)
 import Data.Char (isDigit, isSpace)
 import Data.List (group, isPrefixOf, nub, permutations, sort, sortOn, tails)
-import Exercises
-  (Adjacency(..), Crossword(..), Friendly(..), Graph(..), Lisp(..), ListItem(..),
-   MultiwayTree(..), NestedList(..), Site(..), Tree(..))
 import qualified Exercises as E
+-- @requires NestedList
+import Exercises (NestedList(..))
+-- @end
+-- @requires ListItem
+import Exercises (ListItem(..))
+-- @end
+-- @requires Tree
+import Exercises (Tree(..))
+-- @end
+-- @requires MultiwayTree
+import Exercises (MultiwayTree(..))
+-- @end
+-- @requires Lisp
+import Exercises (Lisp(..))
+-- @end
+-- @requires Graph
+import Exercises (Graph(..))
+-- @end
+-- @requires Adjacency
+import Exercises (Adjacency(..))
+-- @end
+-- @requires Friendly
+import Exercises (Friendly(..))
+-- @end
+-- @requires Crossword Site
+import Exercises (Crossword(..), Site(..))
+-- @end
 import Text.ParserCombinators.ReadP
   (ReadP, between, chainl1, char, eof, munch1, readP_to_S, skipSpaces, string, (+++))
 
@@ -30,21 +55,29 @@ lists =
   , exercise "6 isPalindrome" E.isPalindrome $ \f ->
       [equal "positive and negative cases" [True, True, True, False]
         (map f ["", "abba", "madamimadam", "abca"])]
+-- @requires NestedList
   , exercise "7 flatten" E.flatten $ \f ->
       [equal "nested and empty sublists" "abcd"
         (f (List [Elem 'a', List [], List [Elem 'b', List [Elem 'c']], Elem 'd']))]
+-- @end
   , exercise "8 compress" E.compress $ \f ->
       [equal "consecutive runs" ["abcade", ""] (map f [runsInput, ""])]
   , exercise "9 pack" E.pack $ \f ->
       [equal "consecutive runs" ["aaaa", "b", "cc", "aa", "d", "eeee"] (f runsInput)]
   , exercise "10 encode" E.encode $ \f ->
       [equal "run lengths and elements" [(4,'a'),(1,'b'),(2,'c'),(2,'a'),(1,'d'),(4,'e')] (f runsInput)]
+-- @requires ListItem
   , exercise "11 encodeModified" E.encodeModified $ \f ->
       [equal "singletons and runs" encodedRuns (f runsInput)]
+-- @end
+-- @requires ListItem
   , exercise "12 decodeModified" E.decodeModified $ \f ->
       [equal "decode a mixture of runs" runsInput (f encodedRuns)]
+-- @end
+-- @requires ListItem
   , exercise "13 encodeDirect" E.encodeDirect $ \f ->
       [equal "singletons and runs" encodedRuns (f runsInput)]
+-- @end
   , exercise "14 dupli" E.dupli $ \f ->
       [equal "duplicate each element" "aabbcc" (f "abc")]
   , exercise "15 repli" E.repli $ \f ->
@@ -100,9 +133,11 @@ lists =
 runsInput :: String
 runsInput = "aaaabccaadeeee"
 
+-- @requires ListItem
 encodedRuns :: [ListItem Char]
 encodedRuns = [Multiple 4 'a',Single 'b',Multiple 2 'c',Multiple 2 'a',Single 'd',Multiple 4 'e']
 
+-- @end
 validSelection :: Eq a => Int -> [a] -> [a] -> Bool
 validSelection n population draw = length draw == n && length (nub draw) == n && all (`elem` population) draw
 
@@ -185,26 +220,37 @@ validHuffman weights codes =
 
 binaryTrees :: [Exercise]
 binaryTrees =
+-- @requires Tree
   [ exercise "55 cbalTree" E.cbalTree $ \f ->
       [ equal "zero nodes" [Empty] (f 0)
       , equal "all four layouts" (sort balancedFour) (sort (f 4))
       ]
+-- @end
+-- @requires Tree
   , exercise "56 symmetric" E.symmetric $ \f ->
       [equal "compare shapes, regardless of labels" [True,False,True]
         (map f [Empty, Branch 'x' (leaf 'y') Empty, Branch 'x' (leaf 'y') (leaf 'z')])]
+-- @end
+-- @requires Tree
   , exercise "57 construct" E.construct $ \f ->
       [equal "binary search insertion order" (Branch 3 (Branch 2 (leaf 1) Empty) (Branch 5 Empty (leaf 7)))
         (f [3,2,5,7,1])]
+-- @end
+-- @requires Tree
   , exercise "58 symCbalTrees" E.symCbalTrees $ \f ->
       [equal "the two symmetric five-node trees and no two-node tree" (sort symmetricFive, [])
         (sort (f 5), f 2)]
+-- @end
+-- @requires Tree
   , exercise "59 hbalTree" E.hbalTree $ \f ->
       [equal "all height-three shapes" (sort heightThree) (sort (f 'x' 3))]
+-- @end
   , exercise "60 minNodes" E.minNodes $ \f ->
       [equal "minimum nodes for heights zero through six" [0,1,2,4,7,12,20] (map f [0..6])]
   , exercise "60 maxHeight" E.maxHeight $ \f ->
       [equal "heights at both sides of node-count boundaries" [0,1,2,2,3,3,4,5]
         (map f [0,1,2,3,4,6,7,12])]
+-- @requires Tree
   , exercise "60 hbalTreeNodes" E.hbalTreeNodes $ \f ->
       [ equal "the complete sets for up to three nodes"
           (map sort [[Empty],[leaf 'x'],[Branch 'x' Empty (leaf 'x'),Branch 'x' (leaf 'x') Empty],
@@ -215,29 +261,47 @@ binaryTrees =
             && all (\tree -> size tree == 15 && balancedHeight tree /= Nothing
                  && all ((== 'x') . fst) (nodesWithDepth 1 tree)) result)
       ]
+-- @end
+-- @requires Tree
   , exercise "61 countLeaves" E.countLeaves $ \f ->
       [equal "asymmetric tree and empty tree" [2,0] (map f [tree4, Empty])]
+-- @end
+-- @requires Tree
   , exercise "61A leaves" E.leaves $ \f ->
       [equal "left-to-right order" [[4,2],[]] (map f [tree4, Empty])]
+-- @end
+-- @requires Tree
   , exercise "62 internals" E.internals $ \f ->
       [equal "internal nodes in preorder" [[1,2],[]] (map f [tree4, leaf 2])]
+-- @end
+-- @requires Tree
   , exercise "62B atLevel" E.atLevel $ \f ->
       [equal "root first, and missing level" [[1],[2,2],[4],[]] (map (f tree4) [1..4])]
+-- @end
+-- @requires Tree
   , exercise "63 completeBinaryTree" E.completeBinaryTree $ \f ->
       [equal "four nodes filled from the left" [Empty,Branch 'x' (Branch 'x' (leaf 'x') Empty) (leaf 'x')]
         (map f [0,4])]
+-- @end
+-- @requires Tree
   , exercise "63 isCompleteBinaryTree" E.isCompleteBinaryTree $ \f ->
       [equal "complete and gapped trees" [True,True,False,False]
         (map f [Empty, Branch 'x' (leaf 'x') Empty, Branch 'x' Empty (leaf 'x'),
           Branch 'x' (Branch 'x' (leaf 'x') Empty) Empty])]
+-- @end
+-- @requires Tree
   , exercise "64 layout" E.layout $ \f ->
       [equal "inorder column positions on the wiki tree" True
         (validLayout tree64 (f tree64) && map (fst . snd) (inorder (f tree64)) == [1..size tree64])]
+-- @end
+-- @requires Tree
   , exercise "65 layout65" E.layout65 $ \f ->
       [equal "wiki coordinates, depth, and spacing by level" True
         (let result = f tree65 in validLayout tree65 result
           && take 3 (preorder result) == [('n',(15,1)),('k',(7,2)),('c',(3,3))]
           && powerSpacing 8 result)]
+-- @end
+-- @requires Tree
   , exercise "66 layout66" E.layout66 $ \f ->
       [ equal "wiki compact layout" True
           (let result = f tree65 in validLayout tree65 result
@@ -246,22 +310,38 @@ binaryTrees =
           (Branch ('b',(2,1)) (leaf ('a',(1,2))) (leaf ('c',(3,2))))
           (f (Branch 'b' (leaf 'a') (leaf 'c')))
       ]
+-- @end
+-- @requires Tree
   , exercise "67A treeToString" E.treeToString $ \f ->
       [equal "parenthesized form and empty tree" ["x(y,a(,b))",""] (map f [treeStringExample, Empty])]
+-- @end
+-- @requires Tree
   , exercise "67A stringToTree" E.stringToTree $ \f ->
       [equal "parse parenthesized form or reject malformed input" [Just treeStringExample,Nothing]
         (map f ["x(y,a(,b))","x("])]
+-- @end
+-- @requires Tree
   , exercise "68 treeToPreorder" E.treeToPreorder $ \f ->
       [equal "root before children" ["abdecfg",""] (map f [tree67, Empty])]
+-- @end
+-- @requires Tree
   , exercise "68 treeToInorder" E.treeToInorder $ \f ->
       [equal "root between children" ["dbeacgf",""] (map f [tree67, Empty])]
+-- @end
+-- @requires Tree
   , exercise "68 preInTree" E.preInTree $ \f ->
       [equal "reconstruct by traversals" (Just tree67) (f "abdecfg" "dbeacgf")]
+-- @end
+-- @requires Tree
   , exercise "69 ds2tree" E.ds2tree $ \f ->
       [equal "parse one tree and retain trailing text" (tree67,"tail") (f "abd..e..c.fg...tail")]
+-- @end
+-- @requires Tree
   , exercise "69 tree2ds" E.tree2ds $ \f ->
       [equal "encode leaves and empty branches" "xy..z0..." (f (Branch 'x' (leaf 'y') (Branch 'z' (leaf '0') Empty)))]
+-- @end
   ]
+-- @requires Tree
   where
     x = leaf 'x'
     asymmetric = [Branch 'x' Empty x, Branch 'x' x Empty]
@@ -336,82 +416,125 @@ powerSpacing gap (Branch (_, (x,_)) left right) =
     rootAt _ Empty = True
     rootAt expected (Branch (_, (actual,_)) _ _) = actual == expected
 
+-- @end
 multiwayTrees :: [Exercise]
 multiwayTrees =
+-- @requires MultiwayTree
   [ exercise "70C nnodes" E.nnodes $ \f ->
       [equal "single node and nested tree" [1,7] (map f [Node 'a' [], multiwayExample])]
+-- @end
+-- @requires MultiwayTree
   , exercise "70 stringToMultiwayTree" E.stringToMultiwayTree $ \f ->
       [equal "caret notation and single node" [multiwayExample,Node 'a' []] (map f [multiwayText,"a^"])]
+-- @end
+-- @requires MultiwayTree
   , exercise "70 multiwayTreeToString" E.multiwayTreeToString $ \f ->
       [equal "caret notation and single node" [multiwayText,"a^"] (map f [multiwayExample,Node 'a' []])]
+-- @end
+-- @requires MultiwayTree
   , exercise "71 ipl" E.ipl $ \f ->
       [equal "sum of nonzero depths" [9,0] (map f [multiwayExample,Node 'a' []])]
+-- @end
+-- @requires MultiwayTree
   , exercise "72 bottom_up" E.bottom_up $ \f ->
       [equal "children before their parents" "gfcdeba" (f multiwayExample)]
+-- @end
+-- @requires MultiwayTree Lisp
   , exercise "73 lisp" E.lisp $ \f ->
       [equal "atoms and nested lists" (SList [Atom 'a',SList [Atom 'f',Atom 'g'],Atom 'c',SList [Atom 'b',Atom 'd',Atom 'e']])
         (f multiwayExample)]
+-- @end
+-- @requires MultiwayTree Lisp
   , exercise "73 display" E.display $ \f ->
       [equal "render atoms and nested lists" ["a","(a (b c))"]
         [f (const (Atom 'a')) multiwayExample,
          f (const (SList [Atom 'a',SList [Atom 'b',Atom 'c']])) multiwayExample]]
+-- @end
   ]
 
+-- @requires MultiwayTree
 multiwayExample :: MultiwayTree Char
 multiwayExample =
   Node 'a' [Node 'f' [Node 'g' []],Node 'c' [],Node 'b' [Node 'd' [],Node 'e' []]]
 
+-- @end
+-- @requires MultiwayTree
 multiwayText :: String
 multiwayText = "afg^^c^bd^e^^^"
 
+-- @end
 graphs :: [Exercise]
 graphs =
+-- @requires Graph Adjacency
   [ exercise "80 graphToAdj" E.graphToAdj $ \f ->
       [equal "undirected neighbors including isolates" (adjKey graphAdj) (adjKey (f graphExample))]
+-- @end
+-- @requires Graph Adjacency
   , exercise "80 adjToGraph" E.adjToGraph $ \f ->
       [equal "one edge per neighbor pair" (graphKey graphExample) (graphKey (f graphAdj))]
+-- @end
+-- @requires Graph Friendly
   , exercise "80 graphToFri" E.graphToFri $ \f ->
       [equal "edges and isolated vertices" (friendlyKey graphFriendly) (friendlyKey (f graphExample))]
+-- @end
+-- @requires Graph Friendly
   , exercise "80 friToGraph" E.friToGraph $ \f ->
       [equal "deduplicate reversed edges" (graphKey graphExample) (graphKey (f friendlyWithDuplicate))]
+-- @end
+-- @requires Adjacency Friendly
   , exercise "80 adjToFri" E.adjToFri $ \f ->
       [equal "neighbors to edges and isolated vertices" (friendlyKey graphFriendly) (friendlyKey (f graphAdj))]
+-- @end
+-- @requires Adjacency Friendly
   , exercise "80 friToAdj" E.friToAdj $ \f ->
       [equal "friendly notation to unique neighbors" (adjKey graphAdj) (adjKey (f friendlyWithDuplicate))]
+-- @end
   , exercise "81 paths" E.paths $ \f ->
       [equal "two paths and an unreachable node" ([[1,2,3,4],[1,3,4]],[])
         (sort (f 1 4 directedEdges), f 2 6 directedEdges)]
   , exercise "82 cycle" E.cycle $ \f ->
       [equal "directed cycle and no cycle from node 1" ([[2,3,4,2]],[])
         (f 2 directedEdges, f 1 directedEdges)]
+-- @requires Graph
   , exercise "83 spanningTree" E.spanningTree $ \f ->
       [equal "all 16 spanning trees of K4" True
         (let keys = map graphKey (f k4)
          in length keys == 16 && length (nub keys) == 16
            && all (\(nodes, edges) -> nodes == "abcd" && length edges == 3
               && all (`elem` k4Edges) edges && sort (reachable edges 'a') == nodes) keys)]
+-- @end
+-- @requires Graph
   , exercise "83 isTree" E.isTree $ \f ->
       [equal "tree, cycle and disconnected graph" [True,False,False]
         (map f [Graph "abc" [('a','b'),('b','c')], k4, Graph "abc" [('a','b')]])]
+-- @end
+-- @requires Graph
   , exercise "83 isConnected" E.isConnected $ \f ->
       [equal "connected cycle, disconnection, and singleton" [True,False,True]
         (map f [k4, Graph "abc" [('a','b')], Graph "a" []])]
+-- @end
   , exercise "84 prim" E.prim $ \f ->
       [equal "minimum-weight edges" [(1,2,12),(1,3,34),(2,4,55),(2,5,32)]
         (sort [(min a b,max a b,w) | (a,b,w) <- f [1..5]
           [(1,2,12),(1,3,34),(1,5,78),(2,4,55),(2,5,32),(3,4,61),(3,5,44),(4,5,93)]])]
+-- @requires Graph
   , exercise "85 iso" E.iso $ \f ->
       [ equal "relabeling preserves structure" True
           (f (Graph "abcd" [('a','b'),('b','c'),('c','d')]) (Graph "pqrs" [('r','p'),('p','s'),('s','q')]))
       , equal "equal vertex and edge counts do not imply isomorphism" False
           (f (Graph "abcd" [('a','b'),('b','c'),('c','d')]) (Graph "pqrs" [('p','q'),('p','r'),('p','s')]))
       ]
+-- @end
+-- @requires Graph
   , exercise "86 degree" E.degree $ \f ->
       [equal "count edges incident on either side" [2,0,3]
         (map (f graphExample) "bdf")]
+-- @end
+-- @requires Graph
   , exercise "86 sortByDegree" E.sortByDegree $ \f ->
       [equal "descending degrees, with arbitrary ties" True
         (orderedPermutation (negate . degreeIn edges) nodes (f graphExample))]
+-- @end
   , exercise "86 kColor" E.kColor $ \f ->
       [equal "triangle gets three colors, attached leaf respects its neighbor" True
         (let coloring = f "abcd" [('a','b'),('b','c'),('c','a'),('c','d')] :: [(Char,Int)]
@@ -430,41 +553,59 @@ graphs =
          f ("abcdefg",[('a','b'),('e','f'),('f','g'),('g','e')]))]
   ]
   where
+-- @requires Friendly
     friendlyWithDuplicate = graphFriendly ++ [Edge 'f' 'c']
+-- @end
     directedEdges = [(1,2),(2,3),(1,3),(3,4),(4,2),(5,6)]
+-- @requires Graph
     Graph nodes edges = graphExample
+-- @end
     traversalGraph = ("abcdefg",[('a','b'),('a','c'),('b','d'),('e','f')])
 
+-- @requires Graph
 graphExample :: Graph Char
 graphExample = Graph "bcdfghk" [('b','c'),('b','f'),('c','f'),('f','k'),('g','h')]
 
+-- @end
+-- @requires Adjacency
 graphAdj :: Adjacency Char
 graphAdj = Adj [('b',"cf"),('c',"bf"),('d',""),('f',"bck"),('g',"h"),('h',"g"),('k',"f")]
 
+-- @end
+-- @requires Friendly
 graphFriendly :: [Friendly Char]
 graphFriendly = [Edge 'b' 'c',Edge 'b' 'f',Edge 'c' 'f',Edge 'f' 'k',Edge 'g' 'h',Isolated 'd']
 
+-- @end
 undirected :: Ord a => (a,a) -> (a,a)
 undirected (a,b) = (min a b,max a b)
 
+-- @requires Graph
 graphKey :: Ord a => Graph a -> ([a],[(a,a)])
 graphKey (Graph nodes edges) = (sort nodes,sort (map undirected edges))
 
+-- @end
+-- @requires Adjacency
 adjKey :: Ord a => Adjacency a -> [(a,[a])]
 adjKey (Adj entries) = sort [(node,sort neighbors) | (node,neighbors) <- entries]
 
+-- @end
+-- @requires Friendly
 friendlyKey :: Ord a => [Friendly a] -> [Friendly a]
 friendlyKey = sort . map normalize
   where
     normalize (Edge a b) = Edge (min a b) (max a b)
     normalize (Isolated a) = Isolated a
 
+-- @end
+-- @requires Graph
 k4 :: Graph Char
 k4 = Graph "abcd" k4Edges
 
 k4Edges :: [(Char,Char)]
 k4Edges = [('a','b'),('a','c'),('a','d'),('b','c'),('b','d'),('c','d')]
 
+-- @end
 degreeIn :: Eq a => [(a,a)] -> a -> Int
 degreeIn edges vertex = length [(a,b) | (a,b) <- edges, vertex == a || vertex == b]
 
@@ -513,11 +654,13 @@ puzzles =
            in length (nub (map (filter (not . isSpace)) equations)) >= 10
              && all (validEquation [2,3,5,7,11]) equations)
       ]
+-- @requires Graph
   , exercise "94 regular" E.regular $ \f ->
       [equal "two distinct simple cubic graphs on six vertices" True
         (case f 6 3 :: [Graph Int] of
           [g1,g2] -> all (validRegular 6 3) [g1,g2] && not (sameGraph g1 g2)
           _ -> False)]
+-- @end
   , exercise "95 fullWords" E.fullWords $ \f ->
       [equal "digits, zero, and embedded zeros" ["one-seven-five","zero","one-zero-one"]
         (map f [175,0,101])]
@@ -532,18 +675,22 @@ puzzles =
   , exercise "98 nonogram" E.nonogram $ \f ->
       [equal "wiki nonogram grid and labels" (map words (lines nonogramSolution))
         (map words (lines (f nonogramRows nonogramCols)))]
+-- @requires Crossword Site
   , exercise "99 readCrossword" E.readCrossword $ \f ->
       [ equal "words, intersecting sites and coordinates" (crosswordKey crossword) (crosswordKey (f crosswordInput))
       , equal "pre-filled character is also part of a site"
           (crosswordKey (Crossword ["AT"] [Site [(1,1),(1,2)] 2] [((1,1),'A')]))
           (crosswordKey (f "AT\n\nA.\n"))
       ]
+-- @end
+-- @requires Crossword Site
   , exercise "99 solve" E.solve $ \f ->
       [ equal "consistent crossword solution" [sort (nub crosswordSolution)]
           (sort (map (sort . nub) (f crossword)))
       , equal "reject a word that conflicts with a pre-filled character" []
           (f (Crossword ["AT"] [Site [(1,1),(1,2)] 2] [((1,1),'B')]))
       ]
+-- @end
   ]
 
 validQueens :: (Enum a, Integral a) => a -> Int -> [[a]] -> Bool
@@ -605,6 +752,7 @@ graceful edges labels =
   where
     label vertex = labels !! (fromIntegral vertex - 1)
 
+-- @requires Graph
 validRegular :: Ord a => Int -> Int -> Graph a -> Bool
 validRegular n k (Graph nodes edges) =
   length nodes == n && length (nub nodes) == n
@@ -622,6 +770,8 @@ sameGraph (Graph nodes edges) (Graph otherNodes otherEdges) =
         == [(Just a,Just b) | (a,b) <- expected]
       where mapping = zip nodes order
 
+-- @end
+-- @requires Crossword Site
 crosswordKey :: Crossword -> ([String], [([(Int,Int)], Int)], [((Int,Int),Char)])
 crosswordKey (Crossword wordsToPlace sites fixed) =
   (sort wordsToPlace, sort [(siteCoords site, siteLen site) | site <- sites], sort fixed)
@@ -640,6 +790,7 @@ crosswordSolution = concat
   , zip [(r,3) | r <- [1..5]] "POPPY"
   , zip [(r,5) | r <- [3..6]] "ARES"
   ]
+-- @end
 sudokuProblem :: Num a => [[a]]
 sudokuProblem =
   [ [0,0,4,8,0,0,0,1,7]
@@ -687,5 +838,7 @@ nonogramSolution = unlines
   , " 2 1 5 1"
   ]
 
+-- @requires Crossword Site
 crosswordInput :: String
 crosswordInput = "ALPHA\nARES\nPOPPY\n\n  .  \n  .  \n.....\n  . .\n  . .\n    .\n"
+-- @end
