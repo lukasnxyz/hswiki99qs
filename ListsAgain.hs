@@ -1,5 +1,8 @@
 import Asserts (assert)
 import Data.List (nub, sort)
+import System.Random (randomRIO)
+import ListsContinued (removeAt)
+import Control.Monad (replicateM)
 
 names :: [String]
 names = ["aldo", "beat", "carla", "david", "evi", "flip", "gary", "hugo", "ida"]
@@ -17,15 +20,33 @@ range s e = [s..e]
 
 -- problem 23
 -- Extract a given number of randomly selected elements from a list.
-rnd_select = undefined
+rndSelect :: [a] -> Int -> IO [a]
+rndSelect l n
+  | n <= 0       = pure []
+  | n > length l = pure []
+  | otherwise    = do
+    i <- randomRIO (0, length l - 1)
+    let (x, l') = removeAt i l
+    rest <- rndSelect l' (n-1)
+    pure (x : rest)
 
 -- problem 24
 -- Lotto: Draw N different random numbers from the set 1..M.
-diff_select = undefined
+diffSelect :: Int -> Int -> IO [Int]
+diffSelect n m = replicateM n (randomRIO (0,m))
 
 -- problem 25
 -- Generate a random permutation of the elements of a list.
-rnd_permu = undefined
+rndPermu :: String -> IO String
+rndPermu [] = return []
+rndPermu l  = do
+  let n = (length l) - 1
+  i <- randomRIO (0, n)
+  let (front, element:back) = splitAt i l
+  rest <- rndPermu (front ++ back)
+  return (element : rest)
+
+-- list in, take a random index output
 
 -- problem 26
 -- Generate combinations of K distinct objects chosen from the N elements of a list.
@@ -49,18 +70,18 @@ main = do
 
   assert "range ints" ([4,5,6,7,8,9] :: [Int]) (range (4 :: Int) (9 :: Int))
 
-  selected <- rnd_select "abcdefgh" (3 :: Int)
-  assert "rnd_select length" (3 :: Int) (length selected)
-  assert "rnd_select subset" (True :: Bool) (all (`elem` "abcdefgh") selected)
-  assert "rnd_select unique" (True :: Bool) (length (nub selected) == length selected)
+  selected <- rndSelect "abcdefgh" (3 :: Int)
+  assert "rndSelect length" (3 :: Int) (length selected)
+  assert "rndSelect subset" (True :: Bool) (all (`elem` "abcdefgh") selected)
+  assert "rndSelect unique" (True :: Bool) (length (nub selected) == length selected)
 
-  lotto <- diff_select (6 :: Int) (49 :: Int)
-  assert "diff_select length" (6 :: Int) (length lotto)
-  assert "diff_select range" (True :: Bool) (all (`elem` ([1..49] :: [Int])) lotto)
-  assert "diff_select unique" (True :: Bool) (length (nub lotto) == length lotto)
+  lotto <- diffSelect (6 :: Int) (49 :: Int)
+  assert "diffSelect length" (6 :: Int) (length lotto)
+  assert "diffSelect range" (True :: Bool) (all (`elem` ([1..49] :: [Int])) lotto)
+  assert "diffSelect unique" (True :: Bool) (length (nub lotto) == length lotto)
 
-  perm <- rnd_permu "abcdef"
-  assert "rnd_permu chars" (True :: Bool) (sort perm == sort "abcdef")
+  perm <- rndPermu "abcdef"
+  assert "rndPermu chars" (True :: Bool) (sort perm == sort "abcdef")
 
   assert
     "combinations string"
