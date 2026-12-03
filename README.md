@@ -3,8 +3,8 @@
 Um, I basically just prompted codex to build me a little learning test system from the H-99 wiki site so that I can learn this stuff more easily. ;)
 
 Open [src/Exercises.hs](src/Exercises.hs), pick a function, and replace its
-`undefined` with your implementation. Write your own type signatures and data
-declarations as you go. Each section links to
+`undefined` with your implementation. Add a type signature when you want one.
+The data types at the top are shared with the examples. Each section links to
 its page on the [H-99 wiki](https://wiki.haskell.org/H-99:_Ninety-Nine_Haskell_Problems).
 
 From the repository root, run:
@@ -16,16 +16,10 @@ cabal run
 Cabal uses your existing GHCup defaults. The executable is called `h99`, and
 Cabal supplies the `random` package for exercises 23–25.
 
-The checks for exercises that need a data type stay pending until you declare
-that type in `src/Exercises.hs`. To use the bundled checks, match the type and
-constructor names in their examples. For instance, the flatten check uses
-`NestedList`, `Elem`, and `List`. A small build script using `sh` and `awk`
-detects the declarations, so the usual `cabal run` works as you add types.
-
 ## What the runner reports
 
 - **Not yet implemented** (yellow) means the binding still raises the tagged
-  placeholder exception or the check needs a data declaration you have yet to add.
+  placeholder exception.
 - **Correctly implemented** (green) means every bundled check for the function passed.
 - **Incorrectly implemented** (red) means a check found a mismatch, raised an
   exception, or timed out. The runner prints the first failed check for each
