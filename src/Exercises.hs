@@ -7,7 +7,10 @@ import ExerciseStub (undefined)
 -- https://wiki.haskell.org/index.php?title=99_questions/1_to_10
 
 -- 1. Find the last element of a nonempty list.
-myLast = undefined
+myLast :: [a] -> a
+myLast [x] = x
+myLast (x:xs) = myLast xs
+myLast [] = error "Empyt list!"
 
 -- 2. Find the penultimate element of a list with at least two elements.
 myButLast = undefined
