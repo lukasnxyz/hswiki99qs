@@ -1,4 +1,4 @@
-module Checks (Exercise, awaitingType, exercise, equal, equalIO, runExercises) where
+module Checks (Exercise, exercise, equal, equalIO, runExercises) where
 
 import Control.Exception
   (SomeAsyncException, SomeException, displayException, evaluate, fromException, tryJust)
@@ -10,12 +10,9 @@ import System.IO (hIsTerminalDevice, stdout)
 import System.Timeout (timeout)
 
 data Outcome = Missing | Correct | Incorrect deriving (Eq)
-data Exercise = AwaitingType | Exercise String (IO (Either Problem ())) [Check]
+data Exercise = Exercise String (IO (Either Problem ())) [Check]
 data Check = Check String (IO (Maybe String))
 data Problem = TimedOut | Threw SomeException
-
-awaitingType :: Exercise
-awaitingType = AwaitingType
 
 exercise :: String -> a -> (a -> [Check]) -> Exercise
 exercise name implementation cases =
@@ -55,7 +52,6 @@ describe (Threw exception) = case fromException exception :: Maybe Unimplemented
   Nothing -> take 240 (takeWhile (/= '\n') (displayException exception))
 
 runExercise :: Bool -> Exercise -> IO Outcome
-runExercise _ AwaitingType = pure Missing
 runExercise useColor (Exercise name probe checks) = do
   started <- probe
   case started of

@@ -1,8 +1,43 @@
--- Implement the exercises here, including any data types you need.
+-- Implement the exercises here. The data types below are shared with the runner.
 module Exercises where
 
 import Prelude hiding (cycle, undefined)
 import ExerciseStub (undefined)
+
+data NestedList a = Elem a | List [NestedList a]
+  deriving (Eq, Show)
+
+data ListItem a = Single a | Multiple Int a
+  deriving (Eq, Show)
+
+data Tree a = Empty | Branch a (Tree a) (Tree a)
+  deriving (Eq, Ord, Show)
+
+data MultiwayTree a = Node a [MultiwayTree a]
+  deriving (Eq, Show)
+
+data Lisp = Atom Char | SList [Lisp]
+  deriving (Eq, Show)
+
+data Graph a = Graph [a] [(a, a)]
+  deriving (Eq, Show)
+
+newtype Adjacency a = Adj [(a, [a])]
+  deriving (Eq, Show)
+
+data Friendly a = Edge a a | Isolated a
+  deriving (Eq, Ord, Show)
+
+type Coord = (Int, Int)
+data Site = Site { siteCoords :: [Coord], siteLen :: Int }
+  deriving (Eq, Show)
+
+data Crossword = Crossword
+  { cwWords :: [String]
+  , cwSites :: [Site]
+  , cwFixed :: [(Coord, Char)]
+  }
+  deriving (Eq, Show)
 
 -- https://wiki.haskell.org/index.php?title=99_questions/1_to_10
 
@@ -174,7 +209,7 @@ huffman = undefined
 
 -- https://wiki.haskell.org/index.php?title=99_questions/54A_to_60
 
--- 54A Your Tree data type guarantees that its values have binary tree structure.
+-- 54A The Tree data type guarantees that its values have binary tree structure.
 
 -- 55. Generate all completely balanced trees of the given node count, labeled x.
 cbalTree = undefined
@@ -252,7 +287,7 @@ tree2ds = undefined
 
 -- https://wiki.haskell.org/index.php?title=99_questions/70B_to_73
 
--- 70B Your MultiwayTree data type guarantees that its values have multiway tree structure.
+-- 70B The MultiwayTree data type guarantees that its values have multiway tree structure.
 
 -- 70C. Count nodes in a multiway tree.
 nnodes = undefined

@@ -3,7 +3,6 @@ name: hswiki99qs
 version: 0.1.0.0
 build-type: Simple
 synopsis: Practice the H-99 Haskell exercises
-extra-source-files: scripts/enable-type-checks
 
 executable h99
   main-is: Main.hs
